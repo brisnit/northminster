@@ -15,8 +15,8 @@ import { sermons } from '@/content/sermons';
 import { ministries } from '@/content/ministries';
 import { formatDate } from '@/lib/dates';
 
-import heroWide from '@/assets/photos/sanctuary-scripture-reading.jpg';
-import heroTall from '@/assets/photos/sanctuary-congregation.jpg';
+import heroVideo from '@/assets/video/hero-christmas.mp4';
+import heroPoster from '@/assets/video/hero-christmas-poster.jpg';
 import campusSign from '@/assets/photos/campus-sign.jpg';
 import kitchenVolunteers from '@/assets/photos/kitchen-volunteers.jpg';
 import fallCostume from '@/assets/photos/fall-costume.jpg';
@@ -32,9 +32,9 @@ const [latest, ...previous] = sermons;
 
 <Base header="overlay">
   <HomeHero
-    desktop={heroWide}
-    mobile={heroTall}
-    alt="A young girl reads scripture at the lectern while the Northminster congregation listens from the pews"
+    video={heroVideo}
+    poster={heroPoster}
+    alt="A young girl speaks at the lectern beside a lit Christmas tree while the congregation listens from the pews of the Northminster sanctuary"
   />
 
   <!-- WHO WE ARE -->
