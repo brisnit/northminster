@@ -15,8 +15,7 @@ import { sermons } from '@/content/sermons';
 import { ministries } from '@/content/ministries';
 import { formatDate } from '@/lib/dates';
 
-import heroVideo from '@/assets/video/hero-christmas.mp4';
-import heroPoster from '@/assets/video/hero-christmas-poster.jpg';
+import heroImg from '@/assets/seasonal/christmas-sanctuary.png';
 import campusSign from '@/assets/photos/campus-sign.jpg';
 import kitchenVolunteers from '@/assets/photos/kitchen-volunteers.jpg';
 import fallCostume from '@/assets/photos/fall-costume.jpg';
@@ -32,8 +31,7 @@ const [latest, ...previous] = sermons;
 
 <Base header="overlay">
   <HomeHero
-    video={heroVideo}
-    poster={heroPoster}
+    image={heroImg}
     alt="A young girl speaks at the lectern beside a lit Christmas tree while the congregation listens from the pews of the Northminster sanctuary"
   />
 

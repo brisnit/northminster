@@ -4,25 +4,18 @@ import { getImage } from 'astro:assets';
 import { church } from '@/config/site';
 import Icon from './Icon.astro';
 
-/**
- * Full-bleed cinematic hero: a silent looping video over a matching still.
- * The still paints first (and is all that loads with reduced motion, data
- * saver or no JavaScript); the video starts once the page has loaded.
- */
+/** Full-bleed cinematic hero with a single wide photo, reframed on tall screens. */
 interface Props {
-  video: string;
-  /** First frame of the video. */
-  poster: ImageMetadata;
+  image: ImageMetadata;
   alt: string;
 }
-const { video, poster, alt } = Astro.props;
-const still = await getImage({ src: poster, widths: [960, poster.width], format: 'webp', quality: 70 });
+const { image, alt } = Astro.props;
+const photo = await getImage({ src: image, widths: [960, 1280, image.width], format: 'webp', quality: 70 });
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__media">
-    <img src={still.src} srcset={still.srcSet.attribute} sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt={alt} width={poster.width} height={poster.height} fetchpriority="high" loading="eager" decoding="sync" />
-    <video src={video} muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1" data-hero-video></video>
+    <img src={photo.src} srcset={photo.srcSet.attribute} sizes="(max-aspect-ratio: 2/1) 205vh, 100vw" alt={alt} width={image.width} height={image.height} fetchpriority="high" loading="eager" decoding="sync" />
   </div>
 
   <div class="hero__content container">
@@ -51,36 +44,7 @@ const still = await getImage({ src: poster, widths: [960, poster.width], format:
       </a>
     </aside>
   </div>
-
-  <button type="button" class="hero__toggle" aria-label="Play background video" data-hero-toggle hidden>
-    <svg class="hero__pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
-    <Icon name="play" size={18} class="hero__play" />
-  </button>
 </section>
-
-<script>
-  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
-  if (video && toggle) {
-    const sync = () => {
-      toggle.classList.toggle('is-playing', !video.paused);
-      toggle.setAttribute('aria-label', video.paused ? 'Play background video' : 'Pause background video');
-    };
-    // Autoplay can be refused (e.g. iPhone low-power mode): the still stays and the button offers play.
-    const play = () => video.play().catch(sync);
-    video.addEventListener('playing', () => video.classList.add('is-ready'), { once: true });
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    toggle.addEventListener('click', () => (video.paused ? play() : video.pause()));
-    toggle.hidden = false;
-
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (document.readyState === 'complete') play();
-      else addEventListener('load', play, { once: true });
-    }
-  }
-</script>
 
 <style>
   .hero {
@@ -94,33 +58,19 @@ const still = await getImage({ src: poster, widths: [960, poster.width], format:
     isolation: isolate;
   }
   .hero__media { position: absolute; inset: 0; z-index: -1; }
-  .hero__media img, .hero__media video {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%;
+  .hero__media img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 40%;
   }
   /* On tall screens, keep the tree and the reader in frame. */
-  @media (max-aspect-ratio: 1/1) { .hero__media img, .hero__media video { object-position: 88% 50%; } }
-  .hero__media video { opacity: 0; transition: opacity 0.6s; }
-  .hero__media video.is-ready { opacity: 1; }
-  .hero__toggle {
-    position: absolute; top: 8.25rem; right: var(--gutter);
-    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
-    border: 1px solid rgb(246 241 232 / 0.4); border-radius: 50%;
-    background: rgb(28 25 22 / 0.6); color: var(--on-night);
-  }
-  @media (max-width: 47.99em) { .hero__toggle { top: auto; bottom: calc(clamp(2rem, 5vw, 4.5rem) + 0.75rem); right: calc(var(--gutter) + 0.75rem); } }
-  .hero__toggle[hidden] { display: none; }
-  .hero__toggle:hover { background: var(--night); }
-  .hero__toggle:focus-visible { outline-color: var(--gold); border-radius: 50%; }
-  .hero__pause, .hero__toggle.is-playing :global(.hero__play) { display: none; }
-  .hero__toggle.is-playing .hero__pause { display: block; }
+  @media (max-aspect-ratio: 1/1) { .hero__media img { object-position: 88% 50%; } }
   .hero__media::after {
     content: ''; position: absolute; inset: 0;
     background:
       linear-gradient(to top, rgb(18 14 11 / 0.92) 0%, rgb(18 14 11 / 0.6) 38%, rgb(18 14 11 / 0.15) 70%, rgb(18 14 11 / 0.35) 100%),
       linear-gradient(to right, rgb(18 14 11 / 0.6), transparent 65%);
   }
-  /* Phones: text runs the full width over the tree lights, so darken all of it. */
-  @media (max-width: 47.99em) {
+  /* Phones and portrait tablets: text runs over the tree lights, so darken all of it. */
+  @media (max-width: 47.99em), (max-aspect-ratio: 1/1) {
     .hero__media::after { background: linear-gradient(to top, rgb(18 14 11 / 0.92) 0%, rgb(18 14 11 / 0.74) 45%, rgb(18 14 11 / 0.66) 82%, rgb(18 14 11 / 0.5) 100%); }
   }
 
