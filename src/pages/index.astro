@@ -9,6 +9,7 @@ import MessageCard from '@/components/MessageCard.astro';
 import HomeEvents from '@/components/HomeEvents.astro';
 import MinistryCard from '@/components/MinistryCard.astro';
 import NewHereCTA from '@/components/NewHereCTA.astro';
+import PromoTout from '@/components/PromoTout.astro';
 
 import { church } from '@/config/site';
 import { sermons } from '@/content/sermons';
@@ -16,6 +17,7 @@ import { ministries } from '@/content/ministries';
 import { formatDate } from '@/lib/dates';
 
 import heroImg from '@/assets/seasonal/christmas-sanctuary.png';
+import christmasEveImg from '@/assets/seasonal/christmas-eve-candles.png';
 import campusSign from '@/assets/photos/campus-sign.jpg';
 import kitchenVolunteers from '@/assets/photos/kitchen-volunteers.jpg';
 import fallCostume from '@/assets/photos/fall-costume.jpg';
@@ -33,6 +35,18 @@ const [latest, ...previous] = sermons;
   <HomeHero
     image={heroImg}
     alt="A young girl speaks at the lectern beside a lit Christmas tree while the congregation listens from the pews of the Northminster sanctuary"
+  />
+
+  <!-- CHRISTMAS EVE TOUT (seasonal — remove after December 24) -->
+  <PromoTout
+    id="christmas-eve"
+    eyebrow="Christmas Eve · December 24 at 5 PM"
+    title="Celebrate the Wonder <em>of Christmas</em>"
+    body="Join us this Christmas Eve for a joyful evening of worship, music, and reflection as we celebrate the birth of Christ. Bring your family, invite a friend, or simply come as you are. Everyone is welcome."
+    cta={{ label: 'Join Us Christmas Eve', href: '/events/christmas-eve-service-2026-12-24' }}
+    image={christmasEveImg}
+    imageAlt="Four lit Advent candles among evergreens and poinsettias, with a glowing Christmas tree in the sanctuary behind them"
+    imagePosition="0% 50%"
   />
 
   <!-- WHO WE ARE -->
