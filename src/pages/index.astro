@@ -9,7 +9,6 @@ import MessageCard from '@/components/MessageCard.astro';
 import HomeEvents from '@/components/HomeEvents.astro';
 import MinistryCard from '@/components/MinistryCard.astro';
 import NewHereCTA from '@/components/NewHereCTA.astro';
-import PromoTout from '@/components/PromoTout.astro';
 
 import { church } from '@/config/site';
 import { sermons } from '@/content/sermons';
@@ -27,7 +26,6 @@ import campGardenLunch from '@/assets/photos/camp-garden-lunch.jpg';
 import memberSmiling from '@/assets/photos/member-smiling.jpg';
 import sanctuaryBuild from '@/assets/history/slide-19.jpg';
 import campusCanopy from '@/assets/photos/campus-canopy.jpg';
-import christmasImg from '@/assets/seasonal/christmas-narnia.png';
 
 const [latest, ...previous] = sermons;
 ---
@@ -37,18 +35,6 @@ const [latest, ...previous] = sermons;
     desktop={heroWide}
     mobile={heroTall}
     alt="A young girl reads scripture at the lectern while the Northminster congregation listens from the pews"
-  />
-
-  <!-- CHRISTMAS TOUT (seasonal — remove or swap after the season) -->
-  <PromoTout
-    id="christmas"
-    eyebrow="Christmas at Northminster"
-    title="Celebrate Christmas <em>With Us.</em>"
-    body="Step through the wardrobe and explore the wonder of Christmas in Narnia at Northminster! Discover a season filled with joy, hope, and adventure as we celebrate the true meaning of Christmas through inspiring worship, festive gatherings, and magical experiences for all ages. We would love to celebrate with you!"
-    cta={{ label: 'Explore Christmas at Northminster', href: 'https://sites.google.com/christmasatnorthminster.org/christmasatnorthminster' }}
-    image={christmasImg}
-    imageAlt="Illustration of a crowned lion standing on a snowy ridge among evergreens beneath a starry winter sky"
-    imagePosition="30% 50%"
   />
 
   <!-- WHO WE ARE -->

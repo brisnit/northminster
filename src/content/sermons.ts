@@ -26,6 +26,22 @@ const AUDIO = 'https://static1.squarespace.com/static/5bc74e5fd74562db2c1eb9e4/t
 
 export const sermons: Sermon[] = [
   {
+    slug: '2026-12-06-a-change-of-plans',
+    title: 'A Change of Plans',
+    date: '2026-12-06',
+    scripture: 'Matthew 1:18–25',
+    series: 'Matthew',
+    youtubeId: 'Ffp13GfiIgs',
+  },
+  {
+    slug: '2026-11-29-gods-desires-for-us',
+    title: 'God’s Desires for Us',
+    date: '2026-11-29',
+    scripture: 'Psalm 25:1–20',
+    series: 'Psalms',
+    youtubeId: '3AP0wdWaNJs',
+  },
+  {
     slug: '2026-11-22-give-us-a-king',
     title: 'Give Us a King',
     date: '2026-11-22',
