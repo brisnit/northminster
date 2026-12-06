@@ -20,6 +20,9 @@ const step = async (name, fn) => {
   catch (e) { results.push(['✖', name, e.message]); console.log('✖', name, '\n   ', e.message); }
 };
 const g = async (path = '/__state', init) => (await fetch(GOOGLE + path, init)).json();
+/** A date N days from now, so tests don't expire. */
+const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const POTLUCK_DATE = inDays(21);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
@@ -27,7 +30,8 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
 page.on('dialog', (d) => d.accept());
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
+// Chrome sometimes reports a skipped page-fade (view transition) when navigating quickly; that's cosmetic.
+page.on('pageerror', (e) => { if (!/^(InvalidStateError: )?Transition was aborted/.test(e.message)) errors.push(e.message); });
 
 await g('/__reset', { method: 'POST' });
 
@@ -94,7 +98,7 @@ await step('Create a draft with an uploaded photo (validation first)', async () 
   await input.uploadFile(`${FIX}/test-photo.jpg`);
   await page.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('uploaded'), { timeout: 20000 });
   await page.type('#imageAlt', 'A golden circle on a green background (test image)');
-  await page.$eval('#startDate', (el) => { el.value = '2026-11-15'; });
+  await page.$eval('#startDate', (el, d) => { el.value = d; }, POTLUCK_DATE);
   await page.$eval('#startTime', (el) => { el.value = '12:00'; });
   await page.$eval('#endTime', (el) => { el.value = '14:00'; });
   await page.type('#venue', 'Congdon Hall');
@@ -135,7 +139,7 @@ await step('Publish creates exactly one Google Calendar event', async () => {
   googleId = ev.id;
   assert.match(ev.id, /^npc[0-9a-f]{32}$/);
   assert.equal(ev.summary, 'Harvest Potluck');
-  assert.deepEqual(ev.start, { dateTime: '2026-11-15T12:00:00', timeZone: 'America/Los_Angeles' });
+  assert.deepEqual(ev.start, { dateTime: `${POTLUCK_DATE}T12:00:00`, timeZone: 'America/Los_Angeles' });
   assert.match(ev.location, /Congdon Hall, 4324 Clairemont Mesa Blvd/);
   assert.match(ev.description, /Sign up to bring a dish: https:\/\/example.org\/signup/);
   assert.equal(await page.$eval('.badge--synced', (el) => el.textContent), 'On Google Calendar');
@@ -248,14 +252,14 @@ await step('DST + recurring schedule are sent to Google correctly', async () => 
   const cookie = await cookieHeader();
   const body = new URLSearchParams([
     ['title', 'Fall Back Breakfast'], ['startDate', '2026-11-01'], ['startTime', '10:00'], ['endTime', '11:00'], ['timezone', 'America/Los_Angeles'],
-    ['recurrenceFreq', 'weekly'], ['recurrenceByDay', 'SU'], ['recurrenceUntil', '2026-12-20'], ['recurrenceExceptions', '2026-11-29'],
+    ['recurrenceFreq', 'weekly'], ['recurrenceByDay', 'SU'], ['recurrenceUntil', '2035-12-16'], ['recurrenceExceptions', '2026-11-29'],
     ['intent', 'publish'], ['creationKey', 'dst-test-1'],
   ]);
   const r = await fetch(`${BASE}/admin/events/new`, { method: 'POST', redirect: 'manual', headers: { cookie, Origin: BASE, 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
   assert.equal(r.status, 303);
   const ev = (await g()).events.find((e) => e.summary === 'Fall Back Breakfast');
   assert.deepEqual(ev.start, { dateTime: '2026-11-01T10:00:00', timeZone: 'America/Los_Angeles' });
-  assert.deepEqual(ev.recurrence, ['RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20261221T075959Z', 'EXDATE;TZID=America/Los_Angeles:20261129T100000']);
+  assert.deepEqual(ev.recurrence, ['RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20351217T075959Z', 'EXDATE;TZID=America/Los_Angeles:20261129T100000']);
   const list = await (await fetch(`${BASE}/events`)).text();
   assert.match(list, /Every Sunday/);
 });
@@ -277,7 +281,7 @@ async function createPublished(title, extra = {}, withImage = false) {
     const fd = new FormData(); fd.append('file', new Blob([await readFile(`${FIX}/test-photo.jpg`)], { type: 'image/jpeg' }), 'p.jpg');
     imageId = (await (await fetch(`${BASE}/api/admin/images`, { method: 'POST', body: fd, headers: { cookie, Origin: BASE, Accept: 'application/json' } })).json()).id;
   }
-  const body = new URLSearchParams({ title, startDate: '2026-12-02', startTime: '18:00', endTime: '19:00', timezone: 'America/Los_Angeles', recurrenceFreq: 'none', intent: 'publish', creationKey: `k-${title}`, featured: 'on', ...(imageId ? { imageId, imageAlt: 'test photo' } : {}), ...extra });
+  const body = new URLSearchParams({ title, startDate: inDays(14), startTime: '18:00', endTime: '19:00', timezone: 'America/Los_Angeles', recurrenceFreq: 'none', intent: 'publish', creationKey: `k-${title}`, featured: 'on', ...(imageId ? { imageId, imageAlt: 'test photo' } : {}), ...extra });
   const r = await fetch(`${BASE}/admin/events/new`, { method: 'POST', redirect: 'manual', headers: { cookie, Origin: BASE, 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
   const id = r.headers.get('location').match(/events\/([0-9a-f-]{36})\/edit/)[1];
   const slug = (await (await fetch(`${BASE}/events`)).text()).match(new RegExp(`href="/events/(${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}[^"]*)"`))?.[1];
@@ -292,7 +296,7 @@ const purgeReq = (id, cookie, confirm = 'permanent') => fetch(`${BASE}/api/admin
 
 let purgeTarget = null;
 await step('Permanent delete: confirmation dialog, Keep Event, then Delete Permanently (recurring + photo)', async () => {
-  purgeTarget = await createPublished('Purge Me Weekly', { recurrenceFreq: 'weekly', recurrenceByDay: 'WE', recurrenceExceptions: '2026-12-23' }, true);
+  purgeTarget = await createPublished('Purge Me Weekly', { recurrenceFreq: 'weekly', recurrenceByDay: 'WE', recurrenceExceptions: inDays(28) }, true);
   const gev = (await g()).events.find((e) => e.summary === 'Purge Me Weekly');
   assert.ok(gev && gev.status === 'confirmed' && gev.recurrence[0].startsWith('RRULE:FREQ=WEEKLY'), 'recurring series on Google');
   purgeTarget.googleId = gev.id;
@@ -340,12 +344,15 @@ await step('Repeat / duplicate delete requests are harmless', async () => {
   assert.match(flashOf(r), /already deleted/);
 });
 
-await step('Background sync and cron can’t recreate a deleted event', async () => {
+await step('Daily cron sends events saved before Google was connected, and can’t recreate a deleted one', async () => {
+  const seeded = async () => (await g()).events.filter((e) => /^(Monday Movie Night|Wednesday Family Night|Communion Sunday|Second Sunday Café)$/.test(e.summary) && e.status === 'confirmed').length;
+  assert.equal(await seeded(), 0, 'seeded without credentials, so nothing was sent yet');
   await g('/__clearlog', { method: 'POST' });
   const r = await fetch(`${BASE}/api/cron/calendar-sync`, { headers: { authorization: 'Bearer test-cron-secret' } });
   assert.equal(r.status, 200);
   assert.equal((await g()).events.find((e) => e.id === purgeTarget.googleId).status, 'cancelled');
-  assert.ok(!(await g()).log.some((l) => l === `PUT ${purgeTarget.googleId}` || l === 'POST'), 'no recreate calls');
+  assert.ok(!(await g()).log.includes(`PUT ${purgeTarget.googleId}`), 'no recreate calls');
+  assert.equal(await seeded(), 4, 'cron caught up the waiting events');
 });
 
 await step('A shared photo is kept when another event still uses it', async () => {

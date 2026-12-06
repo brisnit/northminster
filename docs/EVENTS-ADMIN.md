@@ -94,7 +94,7 @@ The website writes to the church's existing calendar, **northminster4324@gmail.c
    - `GOOGLE_SERVICE_ACCOUNT_EMAIL` = the `client_email` from the JSON file
    - `GOOGLE_PRIVATE_KEY` = the `private_key` from the JSON file. Paste the whole value, including `-----BEGIN PRIVATE KEY-----`.
 8. **Redeploy** (Deployments → ⋯ → Redeploy).
-9. In the website admin, go to **Settings** and press **Test connection**. Then press **Sync pending events now**. Events published before the connection existed are sent then.
+9. In the website admin, go to **Settings** and press **Test connection**. Then press **Sync pending events now**. Events published before the connection existed are sent then (the daily catch-up job also sends them, so none are missed).
 10. Delete the downloaded JSON file once the key is saved in Vercel.
 
 **Existing calendar events are never touched.** The website only creates, changes or removes events it created itself; each one is tagged with `managedBy: northminster-cms`. The 30 older entries on that calendar (2019–2021) are left exactly as they are. Importing them would need a separate decision about who owns them.
