@@ -26,6 +26,14 @@ const AUDIO = 'https://static1.squarespace.com/static/5bc74e5fd74562db2c1eb9e4/t
 
 export const sermons: Sermon[] = [
   {
+    slug: '2026-12-13-the-unexpected-grace-of-god',
+    title: 'The Unexpected Grace of God',
+    date: '2026-12-13',
+    scripture: 'Luke 1:26–50',
+    series: 'Luke',
+    youtubeId: 'x7_M6eP_-gc',
+  },
+  {
     slug: '2026-12-06-a-change-of-plans',
     title: 'A Change of Plans',
     date: '2026-12-06',
