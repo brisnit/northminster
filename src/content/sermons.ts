@@ -26,6 +26,14 @@ const AUDIO = 'https://static1.squarespace.com/static/5bc74e5fd74562db2c1eb9e4/t
 
 export const sermons: Sermon[] = [
   {
+    slug: '2026-12-20-getting-it-right-this-time',
+    title: 'Getting It Right This Time',
+    date: '2026-12-20',
+    scripture: 'Luke 1:57–80',
+    series: 'Luke',
+    youtubeId: 'xIUCKIHDPPc',
+  },
+  {
     slug: '2026-12-13-the-unexpected-grace-of-god',
     title: 'The Unexpected Grace of God',
     date: '2026-12-13',
