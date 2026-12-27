@@ -26,6 +26,14 @@ const AUDIO = 'https://static1.squarespace.com/static/5bc74e5fd74562db2c1eb9e4/t
 
 export const sermons: Sermon[] = [
   {
+    slug: '2026-12-27-good-news-for-all-people',
+    title: 'Good News for All People',
+    date: '2026-12-27',
+    scripture: 'Jonah 3:10–4:11; Luke 2:8–11',
+    series: 'Luke',
+    youtubeId: 'WXXrEOz8yWs',
+  },
+  {
     slug: '2026-12-20-getting-it-right-this-time',
     title: 'Getting It Right This Time',
     date: '2026-12-20',
