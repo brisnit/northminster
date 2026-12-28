@@ -16,8 +16,9 @@ import { sermons } from '@/content/sermons';
 import { ministries } from '@/content/ministries';
 import { formatDate } from '@/lib/dates';
 
-import heroImg from '@/assets/seasonal/christmas-sanctuary.png';
-import christmasEveImg from '@/assets/seasonal/christmas-eve-candles.png';
+import heroWide from '@/assets/photos/sanctuary-scripture-reading.jpg';
+import heroTall from '@/assets/photos/sanctuary-congregation.jpg';
+import familyNightImg from '@/assets/photos/wednesday-family-night.png';
 import campusSign from '@/assets/photos/campus-sign.jpg';
 import kitchenVolunteers from '@/assets/photos/kitchen-volunteers.jpg';
 import fallCostume from '@/assets/photos/fall-costume.jpg';
@@ -33,20 +34,21 @@ const [latest, ...previous] = sermons;
 
 <Base header="overlay">
   <HomeHero
-    image={heroImg}
-    alt="A young girl speaks at the lectern beside a lit Christmas tree while the congregation listens from the pews of the Northminster sanctuary"
+    desktop={heroWide}
+    mobile={heroTall}
+    alt="A young girl reads scripture at the lectern while the Northminster congregation listens from the pews"
   />
 
-  <!-- CHRISTMAS EVE TOUT (seasonal — remove after December 24) -->
+  <!-- WEDNESDAY FAMILY NIGHT TOUT -->
   <PromoTout
-    id="christmas-eve"
-    eyebrow="Christmas Eve · December 24 at 5 PM"
-    title="Celebrate the Wonder <em>of Christmas</em>"
-    body="Join us this Christmas Eve for a joyful evening of worship, music, and reflection as we celebrate the birth of Christ. Bring your family, invite a friend, or simply come as you are. Everyone is welcome."
-    cta={{ label: 'Join Us Christmas Eve', href: '/events/christmas-eve-service-2026-12-24' }}
-    image={christmasEveImg}
-    imageAlt="Four lit Advent candles among evergreens and poinsettias, with a glowing Christmas tree in the sanctuary behind them"
-    imagePosition="0% 50%"
+    id="family-night"
+    eyebrow="Every Wednesday · 5:30 – 7:30 PM"
+    title="Wednesday Family <em>Night</em>"
+    body="A home-cooked dinner at 5:30, then Bible study for adults with Pastor Jay and youth groups for kids."
+    cta={{ label: 'Join Us Wednesday', href: '/events/wednesday-family-night-2026-09-30' }}
+    image={familyNightImg}
+    imageAlt="Three smiling women in aprons share bread and lasagna at a dinner table in the fellowship hall, with families eating together behind them"
+    imagePosition="45% 50%"
   />
 
   <!-- WHO WE ARE -->
